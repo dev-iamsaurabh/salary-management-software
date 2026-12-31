@@ -126,7 +126,7 @@ export default function EmployeesPage() {
   }
 
   return (
-    <main className="px-4 py-6 sm:px-6 sm:py-8">
+    <main className="px-4 py-4 sm:px-6 sm:py-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm uppercase tracking-[0.18em] text-slate-500">Directory</p>
@@ -143,7 +143,7 @@ export default function EmployeesPage() {
         </Link>
       </div>
 
-      <form onSubmit={applySearch} className="mt-6 grid gap-3 md:grid-cols-5">
+      <form onSubmit={applySearch} className="mt-4 grid gap-2 md:mt-6 md:grid-cols-5 md:gap-3">
         <input
           value={searchInput}
           onChange={(event) => setSearchInput(event.target.value)}
@@ -205,7 +205,7 @@ export default function EmployeesPage() {
 
       {error ? <p className="mt-4 text-sm text-red-700">{error}</p> : null}
 
-      <div className="mt-6">
+      <div className="mt-4 md:mt-6">
         <EmployeeDirectoryList
           items={items}
           loading={loading}

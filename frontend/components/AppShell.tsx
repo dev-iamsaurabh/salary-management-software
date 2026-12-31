@@ -16,14 +16,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[240px_1fr]">
       <aside className="bg-[#1c2b3a] text-[#f4f1ea]">
-        <div className="px-6 py-6">
+        <div className="px-4 py-4 lg:px-6 lg:py-6">
           <p className="text-xs uppercase tracking-[0.24em] text-[#c9b89a]">ACME HR</p>
-          <h1 className="mt-2 text-xl font-semibold">Salary desk</h1>
-          <p className="mt-2 text-sm text-[#d5dbe3]">
+          <h1 className="mt-1 text-xl font-semibold lg:mt-2">Salary desk</h1>
+          <p className="mt-2 hidden text-sm text-[#d5dbe3] lg:block">
             Replace the spreadsheet. Answer how ACME pays people.
           </p>
         </div>
-        <nav className="flex gap-2 overflow-x-auto px-4 pb-4 lg:flex-col">
+        <nav className="flex gap-2 overflow-x-auto px-4 pb-3 lg:flex-col lg:pb-4">
           {NAV.map((item) => {
             const active =
               item.href === "/"

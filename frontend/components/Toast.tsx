@@ -20,7 +20,7 @@ export function Toast({ message, onDismiss }: Props) {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-md rounded-lg bg-[#1c2b3a] px-4 py-3 text-sm text-white shadow-lg sm:left-auto"
+      className="fixed left-4 right-4 top-4 z-50 mx-auto max-w-md rounded-lg bg-[#1c2b3a] px-4 py-3 text-sm text-white shadow-lg sm:left-auto sm:top-auto sm:bottom-4"
     >
       <div className="flex items-start justify-between gap-3">
         <p>{message}</p>

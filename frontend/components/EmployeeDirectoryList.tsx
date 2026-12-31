@@ -89,7 +89,7 @@ export function EmployeeDirectoryList({
         {items.map((employee) => (
           <article
             key={employee.id}
-            className="rounded-xl border border-slate-200 bg-white p-4"
+            className="rounded-xl border border-slate-200 bg-white p-3"
           >
             <button
               type="button"
@@ -98,16 +98,13 @@ export function EmployeeDirectoryList({
             >
               <p className="font-medium text-[#1c2b3a]">{fullName(employee)}</p>
               <p className="text-xs text-slate-500">{employee.email}</p>
-              <p className="mt-2 text-sm text-slate-600">
-                {employee.job_title} · {employee.department}
+              <p className="mt-1 text-sm text-slate-600">
+                {employee.job_title} · {employee.country} ·{" "}
+                {formatMoney(employee.salary_amount, employee.currency)}
               </p>
-              <p className="text-sm text-slate-600">
-                {employee.country} · {formatMoney(employee.salary_amount, employee.currency)}
-              </p>
-              <p className="mt-1 font-mono text-xs text-slate-500">{employee.employee_code}</p>
-              <p className="mt-2 text-sm font-medium text-[#1c2b3a]">View details</p>
+              <p className="mt-1 text-sm font-medium text-[#1c2b3a]">View details</p>
             </button>
-            <div className="mt-3">
+            <div className="mt-2">
               <ActionButtons employee={employee} onDelete={onDelete} />
             </div>
           </article>
