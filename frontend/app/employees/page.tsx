@@ -1,9 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import { getFilterOptions, listEmployees } from "@/lib/api";
-import { formatMoney, formatNumber, fullName } from "@/lib/format";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { EmployeeDirectoryList } from "@/components/EmployeeDirectoryList";
+import { Toast } from "@/components/Toast";
+import { deleteEmployee, getFilterOptions, listEmployees } from "@/lib/api";
+import { formatNumber, fullName } from "@/lib/format";
 import { nextSort } from "@/lib/query";
 import type { Employee, FilterOptions } from "@/lib/types";
 
@@ -28,16 +31,15 @@ export default function EmployeesPage() {
   });
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [pendingDelete, setPendingDelete] = useState<Employee | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
 
-  useEffect(() => {
-    getFilterOptions()
-      .then(setFilters)
-      .catch((err: Error) => setError(err.message));
-  }, []);
+  const dismissToast = useCallback(() => setToast(null), []);
 
-  useEffect(() => {
+  const loadEmployees = useCallback(() => {
     setLoading(true);
-    listEmployees({
+    return listEmployees({
       page,
       page_size: PAGE_SIZE,
       search,
@@ -56,6 +58,23 @@ export default function EmployeesPage() {
       .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false));
   }, [page, search, country, department, jobTitle, sortBy, sortDir]);
+
+  useEffect(() => {
+    getFilterOptions()
+      .then(setFilters)
+      .catch((err: Error) => setError(err.message));
+  }, []);
+
+  useEffect(() => {
+    const deleted = new URLSearchParams(window.location.search).get("deleted");
+    if (!deleted) return;
+    setToast(`${deleted} was deleted.`);
+    window.history.replaceState({}, "", "/employees");
+  }, []);
+
+  useEffect(() => {
+    void loadEmployees();
+  }, [loadEmployees]);
 
   const rangeLabel = useMemo(() => {
     if (total === 0) return "No employees";
@@ -86,14 +105,34 @@ export default function EmployeesPage() {
     setPage(1);
   }
 
+  async function confirmDelete() {
+    if (!pendingDelete) return;
+    setDeleting(true);
+    try {
+      await deleteEmployee(pendingDelete.id);
+      const deletedName = fullName(pendingDelete);
+      setPendingDelete(null);
+      setToast(`${deletedName} was deleted.`);
+      if (items.length === 1 && page > 1) {
+        setPage((value) => value - 1);
+      } else {
+        await loadEmployees();
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not delete employee");
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   return (
-    <main className="px-6 py-8">
+    <main className="px-4 py-6 sm:px-6 sm:py-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm uppercase tracking-[0.18em] text-slate-500">Directory</p>
           <h2 className="mt-1 text-2xl font-semibold">Employees</h2>
           <p className="mt-1 text-sm text-slate-600">
-            Server-side paging keeps the 10,000-row directory responsive.
+            Tap a person to open their record. Edit or delete from the list.
           </p>
         </div>
         <Link
@@ -166,87 +205,51 @@ export default function EmployeesPage() {
 
       {error ? <p className="mt-4 text-sm text-red-700">{error}</p> : null}
 
-      <div className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <table className="min-w-full text-left text-sm">
-          <thead className="bg-slate-50 text-slate-600">
-            <tr>
-              {[
-                ["employee_code", "Code"],
-                ["last_name", "Name"],
-                ["country", "Country"],
-                ["department", "Department"],
-                ["job_title", "Job title"],
-                ["salary_amount", "Salary"],
-              ].map(([column, label]) => (
-                <th key={column} className="px-4 py-3 font-medium">
-                  <button type="button" onClick={() => onSort(column)} className="hover:underline">
-                    {label}
-                    {sortBy === column ? (sortDir === "asc" ? " ↑" : " ↓") : ""}
-                  </button>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-slate-500">
-                  Loading employees…
-                </td>
-              </tr>
-            ) : items.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-slate-500">
-                  No employees match these filters.
-                </td>
-              </tr>
-            ) : (
-              items.map((employee) => (
-                <tr key={employee.id} className="border-t border-slate-100 hover:bg-slate-50">
-                  <td className="px-4 py-3 font-mono text-xs">{employee.employee_code}</td>
-                  <td className="px-4 py-3">
-                    <Link href={`/employees/${employee.id}`} className="font-medium hover:underline">
-                      {fullName(employee)}
-                    </Link>
-                    <div className="text-xs text-slate-500">{employee.email}</div>
-                  </td>
-                  <td className="px-4 py-3">{employee.country}</td>
-                  <td className="px-4 py-3">{employee.department}</td>
-                  <td className="px-4 py-3">{employee.job_title}</td>
-                  <td className="px-4 py-3">
-                    {formatMoney(employee.salary_amount, employee.currency)}
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+      <div className="mt-6">
+        <EmployeeDirectoryList
+          items={items}
+          loading={loading}
+          sortBy={sortBy}
+          sortDir={sortDir}
+          onSort={onSort}
+          onDelete={setPendingDelete}
+        />
       </div>
 
-      <div className="mt-4 flex items-center justify-between text-sm text-slate-600">
+      <div className="mt-4 flex flex-col gap-3 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between">
         <span>{rangeLabel}</span>
         <div className="flex gap-2">
           <button
             type="button"
             disabled={page <= 1}
             onClick={() => setPage((value) => value - 1)}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-1 disabled:opacity-40"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 disabled:opacity-40"
           >
             Previous
           </button>
-          <span>
+          <span className="self-center">
             Page {page} of {Math.max(pages, 1)}
           </span>
           <button
             type="button"
             disabled={page >= pages}
             onClick={() => setPage((value) => value + 1)}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-1 disabled:opacity-40"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 disabled:opacity-40"
           >
             Next
           </button>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        title={pendingDelete ? `Delete ${fullName(pendingDelete)}?` : "Delete employee?"}
+        message="This removes the employee and their current salary. This cannot be undone."
+        busy={deleting}
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={() => void confirmDelete()}
+      />
+      <Toast message={toast} onDismiss={dismissToast} />
     </main>
   );
 }
