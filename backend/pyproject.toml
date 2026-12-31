@@ -9,7 +9,11 @@ dependencies = [
     "pydantic==2.10.4",
     "pydantic-settings==2.7.0",
     "email-validator==2.2.0",
+    "psycopg[binary]==3.2.3",
 ]
+
+[tool.vercel.scripts]
+build = "python scripts/build_seed_db.py"
 
 [tool.vercel]
 entrypoint = "main:app"

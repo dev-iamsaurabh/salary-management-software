@@ -3,14 +3,14 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.db import init_db
+from app.bootstrap import prepare_database, storage_mode
 from app.routers.employees import router as employees_router
 from app.routers.insights import router as insights_router
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    init_db()
+    prepare_database()
     yield
 
 
@@ -38,4 +38,4 @@ app.include_router(insights_router)
 
 @app.get("/api/health")
 def health() -> dict[str, str]:
-    return {"status": "ok"}
+    return {"status": "ok", "storage": storage_mode()}

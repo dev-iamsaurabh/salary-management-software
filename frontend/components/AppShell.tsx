@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { StorageBanner } from "./StorageBanner";
 
 const NAV = [
   { href: "/", label: "Pay insights" },
@@ -42,7 +43,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           })}
         </nav>
       </aside>
-      <div className="min-w-0">{children}</div>
+      <div className="min-w-0">
+        <StorageBanner />
+        {children}
+      </div>
     </div>
   );
 }

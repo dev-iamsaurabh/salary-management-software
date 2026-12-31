@@ -20,6 +20,8 @@ def sqlalchemy_url() -> str:
     if raw:
         if raw.startswith("postgres://"):
             raw = "postgresql://" + raw[len("postgres://") :]
+        if raw.startswith("postgresql://"):
+            raw = "postgresql+psycopg://" + raw[len("postgresql://") :]
         return raw
 
     sqlite_path = os.environ.get("SQLITE_PATH", "").strip()
