@@ -18,7 +18,11 @@ frontend/coverage/
 # Local databases and env
 backend/data/*.db
 backend/data/*.db-journal
+backend/data/*.db-wal
+backend/data/*.db-shm
 *.db
+*.db-wal
+*.db-shm
 .env
 .env.local
 .vercel/
