@@ -34,6 +34,14 @@ engine = _make_engine(sqlalchemy_url())
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, future=True)
 
 
+def configure_database(url: str) -> None:
+    """Rebuild the engine. Used by tests and by serverless startup."""
+    global engine, SessionLocal
+    engine.dispose()
+    engine = _make_engine(url)
+    SessionLocal.configure(bind=engine)
+
+
 def get_db() -> Generator[Session, None, None]:
     db = SessionLocal()
     try:
