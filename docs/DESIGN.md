@@ -84,8 +84,18 @@ Org-wide views (department, distribution, highest/lowest roles) convert to USD w
 
 Vercel Functions have a read-only filesystem except `/tmp`, and instances are not shared. The demo therefore:
 
-1. Builds a pre-seeded SQLite file at deploy time.
+1. Builds a pre-seeded SQLite file at deploy time (`backend/scripts/build_seed_db.py`).
 2. Copies it to `/tmp` on cold start.
 3. Treats writes as **ephemeral**: a create/edit/delete is visible on that instance until it recycles, then the seeded snapshot returns.
 
-For durable writes, set `DATABASE_URL` to a hosted Postgres database. That trade-off is documented in the README.
+For durable writes, set `DATABASE_URL` to a hosted Postgres database. The UI reads `/api/health` and shows a banner when storage is the ephemeral SQLite snapshot. That trade-off is documented in the README.
+
+## Vercel routing
+
+```mermaid
+flowchart LR
+  Browser --> Vercel
+  Vercel -->|"/api/*"| FastAPI
+  Vercel -->|"other paths"| NextJS[Next.js]
+```
+
